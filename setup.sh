@@ -6,29 +6,35 @@ if command -v apt &> /dev/null; then
     PACKAGES="vim fzf ripgrep fd-find bat htop btop ncdu tree jq zoxide trash-cli duf"
     FD_CMD="fdfind"
     BAT_CMD="batcat"
-    FZF_INIT='eval "$(fzf --bash)"'
 elif command -v dnf &> /dev/null; then
     PM="dnf"
     PACKAGES="vim fzf ripgrep fd-find bat htop btop ncdu tree jq zoxide trash-cli duf"
     FD_CMD="fd"
     BAT_CMD="bat"
-    FZF_INIT='eval "$(fzf --bash)"'
 elif command -v yum &> /dev/null; then
     PM="yum"
     PACKAGES="vim fzf ripgrep fd-find bat htop btop ncdu tree jq zoxide trash-cli duf"
     FD_CMD="fd"
     BAT_CMD="bat"
-    FZF_INIT='eval "$(fzf --bash)"'
 elif command -v pacman &> /dev/null; then
     PM="pacman"
     PACKAGES="vim fzf ripgrep fd bat htop btop ncdu tree jq zoxide trash-cli duf"
     FD_CMD="fd"
     BAT_CMD="bat"
-    FZF_INIT='eval "$(fzf --bash)"'
 else
     echo "Unknown package manager"
     exit 1
 fi
+
+# fzf --bash only exists in fzf >= 0.48; older distro packages ship script files instead
+FZF_INIT='if fzf --bash &>/dev/null; then
+  eval "$(fzf --bash)"
+else
+  for f in /usr/share/doc/fzf/examples/key-bindings.bash /usr/share/fzf/key-bindings.bash \
+           /usr/share/fzf/shell/key-bindings.bash /usr/share/fzf/completion.bash; do
+    [ -f "$f" ] && source "$f"
+  done
+fi'
 
 echo "Detected: $PM"
 echo "Installing packages..."
